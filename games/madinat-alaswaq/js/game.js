@@ -737,7 +737,7 @@
   function openSheet({ color, num, title, sub, body, foot }) {
     releasePointer(); paused = true; modalOpen = true; keys.clear(); touchMove.x = touchMove.y = 0; touchUp = touchDown = false;
     sheet.style.setProperty('--c', color || '#3b7dd8');
-    sheet.innerHTML = '<div class="sheet-head">' + (num ? '<span class="num">' + num + '</span>' : '') + '<h2>' + title + (sub ? '<small>' + sub + '</small>' : '') + '</h2><button class="xbtn" id="xclose" aria-label="إغلاق">✕</button></div><div class="sheet-body" id="sbody"></div>' + (foot ? '<div class="sheet-foot" id="sfoot"></div>' : '');
+    sheet.innerHTML = '<div class="sheet-head">' + (num ? '<span class="num">' + num + '</span>' : '') + '<h2>' + title + (sub ? '<small>' + sub + '</small>' : '') + '</h2><div class="fsz" role="group" aria-label="حجم الخط"><button type="button" class="fs-down" aria-label="تصغير الخط">أ−</button><button type="button" class="fs-up" aria-label="تكبير الخط">أ+</button></div><button class="xbtn" id="xclose" aria-label="إغلاق">✕</button></div><div class="sheet-body" id="sbody"></div>' + (foot ? '<div class="sheet-foot" id="sfoot"></div>' : '');
     const b = $('#sbody'); if (typeof body === 'string') b.innerHTML = body; else if (body) b.append(body);
     if (foot) foot($('#sfoot'));
     $('#xclose').onclick = closeSheet;

@@ -6,7 +6,7 @@
 <title>الأسواق المالية — حزمة المذاكرة</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f3ec;--card:#fff;--ink:#1f2a2e;--mute:#5d6b70;--line:#e4ddcf;--teal:#0f5c58;--teal2:#e3f0ee;--gold:#a8782a;--gold2:#f7eedb;--warn:#8a3b12;--warn2:#fff4e5}
+:root{--fs:1;--bg:#f6f3ec;--card:#fff;--ink:#1f2a2e;--mute:#5d6b70;--line:#e4ddcf;--teal:#0f5c58;--teal2:#e3f0ee;--gold:#a8782a;--gold2:#f7eedb;--warn:#8a3b12;--warn2:#fff4e5}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:"Tajawal",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;font-size:17px}
@@ -44,6 +44,9 @@ nav.toc a:hover{border-color:var(--teal)}
 .ar{color:var(--mute);font-size:20px}
 .repo{display:inline-block;margin-top:12px;font-size:14px;color:var(--mute)}
 footer{text-align:center;color:var(--mute);font-size:14px;padding:26px 0 40px}
+.hero>.wrap,body>.wrap,main.wrap{zoom:var(--fs)}
+.fsz{position:fixed;bottom:16px;right:16px;z-index:20;display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.14)}.fsz button{border:none;background:none;font:inherit;font-weight:800;font-size:16px;color:var(--teal);padding:8px 14px;cursor:pointer;min-width:46px}.fsz button+button{border-right:1px solid var(--line)}.fsz button:disabled{opacity:.35;cursor:default}
+footer,main.wrap{padding-bottom:70px}
 @media(max-width:620px){nav.toc .wrap{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.course{padding:16px}.lnk{padding:10px 12px;gap:10px}.lnk .tag{display:none}.lnk.ai small::before{content:"ذكاء اصطناعي · ";color:var(--gold);font-weight:700}}
 </style>
@@ -69,5 +72,12 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:26px 0 40px}
 </div></section>
 <p style="text-align:center"><a class="repo" href="https://stoooof1.github.io/MNAHJ-BAHTH/sites/level3/">← كل مقررات المستوى الثالث</a> · <a class="repo" href="https://github.com/STOOOOF1/aswaq-maliyaah">المستودع على GitHub</a></p>
 </main>
+<div class="fsz" role="group" aria-label="حجم الخط"><button type="button" id="fsDown" aria-label="تصغير الخط">أ−</button><button type="button" id="fsUp" aria-label="تكبير الخط">أ+</button></div>
+<script>
+const FSKEY='aswaq-maliyaah-home-fontscale';const FS=[0.85,1,1.15,1.3,1.5,1.75];let fsI=1;
+try{const v=parseFloat(localStorage.getItem(FSKEY));const i=FS.indexOf(v);if(i>=0)fsI=i;}catch(e){}
+function applyFs(){document.documentElement.style.setProperty('--fs',FS[fsI]);document.querySelectorAll('#fsDown').forEach(b=>b.disabled=fsI===0);document.querySelectorAll('#fsUp').forEach(b=>b.disabled=fsI===FS.length-1);try{localStorage.setItem(FSKEY,FS[fsI]);}catch(e){}}
+fsDown.onclick=()=>{if(fsI>0){fsI--;applyFs();}};fsUp.onclick=()=>{if(fsI<FS.length-1){fsI++;applyFs();}};applyFs();
+</script>
 </body>
 </html>
