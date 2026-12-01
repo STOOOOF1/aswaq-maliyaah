@@ -118,6 +118,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 .sheet-head small { display: block; font: 13px var(--body); opacity: .85; }
 .xbtn { background: rgba(0,0,0,.25); border: none; color: #fff; width: 36px; height: 36px; border-radius: 4px; font-size: 20px; flex: none; }
 .sheet-body { overflow-y: auto; padding: 18px 22px 22px; line-height: 1.95; font-size: 15.5px; touch-action: pan-y; }
+.sheet-body > * { zoom: var(--fs, 1); }
+.fsz { display: flex; flex: none; border-radius: 4px; overflow: hidden; background: rgba(0,0,0,.25); }
+.fsz button { border: none; background: none; color: #fff; font: 700 15px var(--body); min-width: 38px; height: 36px; padding: 0 8px; }
+.fsz button + button { border-right: 1px solid rgba(255,255,255,.3); }
+.fsz button:disabled { opacity: .4; }
 .sheet-body p { margin: 0 0 10px; max-width: 75ch; }
 .sheet-body h4 { font: 400 20px var(--display); margin: 18px 0 6px; color: #3a2a10; }
 .sheet-body h4:first-child { margin-top: 0; }
@@ -296,3 +301,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/content.js"></script>
 <script src="js/game.js"></script>
+<script>
+const FSKEY='madinat-alaswaq-fontscale';const FS=[0.85,1,1.15,1.3,1.5,1.75];let fsI=1;
+try{const v=parseFloat(localStorage.getItem(FSKEY));const i=FS.indexOf(v);if(i>=0)fsI=i;}catch(e){}
+function applyFs(){document.documentElement.style.setProperty('--fs',FS[fsI]);document.querySelectorAll('.fs-down').forEach(b=>b.disabled=fsI===0);document.querySelectorAll('.fs-up').forEach(b=>b.disabled=fsI===FS.length-1);try{localStorage.setItem(FSKEY,FS[fsI]);}catch(e){}}
+document.getElementById('sheet').addEventListener('click',e=>{const b=e.target.closest('.fs-down,.fs-up');if(!b)return;if(b.classList.contains('fs-down')){if(fsI>0)fsI--;}else if(fsI<FS.length-1)fsI++;applyFs();});
+new MutationObserver(applyFs).observe(document.getElementById('sheet'),{childList:true});applyFs();
+</script>
