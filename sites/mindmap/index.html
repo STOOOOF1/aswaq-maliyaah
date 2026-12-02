@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الخريطة الذهنية — الأسواق المالية</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Tajawal,system-ui,sans-serif;background:#fbfaf7;overflow:hidden}
+#bar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;z-index:10;direction:ltr}
+#bar button,#bar a{height:32px;padding:0 12px;border:1px solid #ddd;border-radius:7px;background:#fff;cursor:pointer;font:700 13px Tajawal,system-ui,sans-serif;color:#555;text-decoration:none;display:inline-flex;align-items:center}
+#pal{position:absolute;top:36px;left:0;background:#fff;border:1px solid #ddd;border-radius:8px;padding:4px;display:none}
+#pal div{padding:6px 10px;cursor:pointer;font-size:13px;white-space:nowrap}#pal div:hover{background:#f0f0f0}
+#tip{position:fixed;top:56px;right:12px;max-width:340px;background:#1d3557;color:#fff;padding:10px 12px;border-radius:9px;font-size:14px;line-height:1.7;display:none;z-index:11}
+#tip b{display:block;color:#e9b44c;margin-bottom:2px}
+#hint{position:absolute;bottom:10px;width:100%;text-align:center;color:#888;font-size:12px;pointer-events:none}
+svg{width:100%;height:100%;cursor:grab;touch-action:none}svg.drag{cursor:grabbing}
+g.nd{cursor:pointer}
+</style>
+</head>
+<body>
+<div id="bar">
+  <span style="position:relative"><button id="pb">🎨</button><div id="pal"></div></span>
+  <button id="save">💾 Save</button>
+  <button id="md">⬇ .md</button>
+  <button id="zi">+</button><button id="zo">−</button><button id="fit">⟲</button><button id="fs">⛶</button>
+  <a href="../furuq/">📋 الفروقات</a><a href="../tafriaat/">🌳 التفريعات</a><a href="../../">↩ البوابة</a>
+</div>
+<div id="tip"></div>
+<div id="hint">اسحب للتحريك · العجلة أو +/− للتكبير · انقر الفرع لطيّه · مرّر على أي عقدة لترى التفصيل</div>
+<svg id="cv"><g id="world"><g id="edges"></g><g id="nodes"></g></g></svg>
+<script>
+var mindmapData = {
+  central: "الأسواق المالية",
+  branches: [
+    { label: "🏛️ ف١ التعريف بالأسواق", group: 0, detail: "مفهومها ووظيفتها ونشأتها وأنواعها", children: [
+      { label: "المفهوم والوظيفة", detail: "إطار يجمع البائعين والمشترين بلا اشتراط مكان. الوظيفة الجوهرية: نقل الفائض من المدخرين إلى ذوي العجز. ويتفرع: تعبئة المدخرات، السيولة، اكتشاف الأسعار، الدلالة على الاقتصاد، توزيع المخاطر، الرقابة. الأصل الإباحة بقيود." },
+      { label: "النشأة", detail: "عالميًا: الصيارفة ← البورصة ← المساهمة ← السندات الحكومية ← التنظيم ← المشتقات. سعوديًا: غير منظم (١٣٥٤هـ) ← مؤسسة النقد (١٤٠٤هـ) ← إلكتروني (١٤١٠هـ، تداول ١٤٢١هـ) ← الهيئة (١٤٢٤هـ)." },
+      { label: "حاضرة × آجلة", detail: "باعتبار موعد التسليم: الحاضرة تنفذ فورًا أو خلال دورة التسوية، والآجلة سوق المشتقات يؤجل فيها التسليم والدفع." },
+      { label: "نقد × رأس مال", detail: "باعتبار الأجل: النقد سنة فأقل (أذون، شهادات إيداع، قبولات، أوراق تجارية، ريبو، ما بين البنوك). رأس المال أكثر من سنة (أسهم، سندات، صكوك، وحدات)." },
+      { label: "أولية × ثانوية", detail: "باعتبار الإصدار: الأولية للإصدار (طرح عام/خاص، والثمن للمصدر). الثانوية للتداول: منظمة (البورصة) وغير منظمة OTC ← السوق الثالث والرابع." }
+    ]},
+    { label: "📜 ف٢ الأسهم", group: 1, detail: "أبرز أدوات حقوق الملكية", children: [
+      { label: "التعريف والقيم", detail: "حصة شائعة في رأس مال شركة مساهمة. قيمها: اسمية، دفترية، سوقية، حقيقية. تكييفه: حصة مشاعة (المجمع) أو ورقة تثبت حقوقًا (النظام)." },
+      { label: "عادية × ممتازة", detail: "العادية: تصويت وربح بقدر الحصة. الممتازة: بلا تصويت وبامتياز؛ يحرم ضمان رأس المال أو الربح أو أولوية التصفية، والامتياز في الربح المتحقق خلاف والراجح جوازه. والقابلة للاسترداد جائزة." },
+      { label: "نقية/محرمة/مختلطة", detail: "النقية جائزة اتفاقًا، والمحرمة النشاط محرمة، والمختلطة خلاف: التحريم (المجامع) أو الجواز بضوابط: اقتراض أو إيداع محرم دون ٣٠٪ أو الثلث، وإيراد محرم ≤ ٥٪، مع التطهير." },
+      { label: "التطهير والتداول", detail: "التطهير = (الإيراد المحرم ÷ عدد الأسهم) × أسهمك، ويصرف في وجوه البر. التداول: التبعية في النشاط المستمر، والأغلبية (>٥٠٪) في الأصول التي لا تقلب." },
+      { label: "حق الأولوية والمضاربة", detail: "حق الأولوية حق مجرد متقوم يجوز تداوله، وسعر افتتاحه = سعر الإغلاق − سعر الطرح. المضاربة في الأسهم المباحة جائزة بلا هامش ربوي أو بيع مكشوف أو تلاعب." }
+    ]},
+    { label: "🧾 ف٢ الدين والصناديق", group: 1, detail: "السندات والصكوك والصناديق وأدوات سوق النقد", children: [
+      { label: "السندات (محرمة)", detail: "قرض بفائدة. أنواعها باعتبار: الجهة، حساب العائد، دفعه (كوبون/صفرية)، الضمان، خصائص إضافية (تحويل، استدعاء، جوائز). محرمة إصدارًا وتداولًا (قرار ٦٠)." },
+      { label: "الصكوك (جائزة)", detail: "حصص شائعة في أعيان أو منافع أو مشروع. إجارة، منافع، مضاربة، مشاركة، وكالة: تتداول. المرابحة بعد البيع والسلم قبل القبض: لا. المركبة: تجوز إن كانت المرابحة دون ٥٠٪." },
+      { label: "أسهم×سندات×صكوك", detail: "السهم ملكية في شركة كاملة، والصك ملكية في أصل محدد، والسند دين مضمون بفائدة. الشريك يتحمل المخاطر والدائن لا." },
+      { label: "الصناديق", detail: "تقسم باعتبار: الإتاحة (عامة/خاصة)، رأس المال (مفتوحة/مغلقة)، التداول، السياسة (نمو/دخل/متوازنة)، التوافق. تكييفها وكالة بأجر أو مضاربة. الذهب غير المعيّن محرم." },
+      { label: "أذون وشهادات إيداع", detail: "أذون الخزانة: دين حكومي قصير يباع بخصم؛ محرمة وبديلها الصكوك الحكومية القصيرة. شهادات الإيداع: قرض بفائدة؛ محرمة وبديلها شهادات الاستثمار الإسلامية." }
+    ]},
+    { label: "🔄 ف٣ المعاملات", group: 2, detail: "العاجلة والهامش والمكشوف", children: [
+      { label: "المعاملات العاجلة", detail: "بيع بسعر اليوم وتسوية T+2. جائزة، والقيد في المحفظة قبض حكمي فيجوز البيع قبل التسوية." },
+      { label: "الشراء بالهامش", detail: "دفع جزء (هامش مبدئي ≥٥٠٪) وتمويل الباقي بضمان الأسهم. بالقرض الربوي محرم، وبالمرابحة جائز، وبالقرض بلا فائدة جائز بشرطين. يضاعف الربح والخسارة." },
+      { label: "البيع على المكشوف", detail: "بيع أسهم مقترضة لتوقع الانخفاض، وخسارته غير محدودة نظريًا. العاري محرم، والمغطى بصورته السائدة محرم (قرض أسهم بعمولة)، والبديل صيغة الوعد." },
+      { label: "هامش × مكشوف", detail: "الهامش: يتوقع الارتفاع ويقترض نقودًا. المكشوف: يتوقع الانخفاض ويقترض أسهمًا." }
+    ]},
+    { label: "⚖️ ف٤ المشتقات", group: 2, detail: "عقود تشتق قيمتها من أصل آخر؛ أغراضها: تحوط، مضاربة، مراجحة", children: [
+      { label: "الآجلة", detail: "تأجيل البدلين بعقد غير نمطي خارج السوق المنظمة. محرمة (الكالئ بالكالئ). البدائل: السلم، الاستصناع، الوعد غير الملزم أو من طرف واحد." },
+      { label: "المستقبلية", detail: "آجلة نمطية في سوق منظمة بغرفة مقاصة وهامش وتسوية يومية، وتنتهي غالبًا بعقد معاكس. محرمة (قرار ٦٣)، والبديل السلم." },
+      { label: "الخيارات", detail: "حق لا التزام مقابل علاوة. أنواعها: Call/Put/مركب، أمريكي/أوروبي، بحسب الأصل، مغطى/مكشوف. محرمة عند المجمع، والمفرد المغطى بالتسليم الفعلي محل اجتهاد. المركب محرم. البديل: العربون، خيار الشرط." },
+      { label: "المبادلات", detail: "أسعار الفائدة، العملات، مخاطر الائتمان، السلع والأسهم: كلها محرمة (ربا وغرر ومقامرة)، والبديل أدوات التحوط الإسلامية." }
+    ]},
+    { label: "📈 ف٥ آليات التداول", group: 3, detail: "الوساطة وصانع السوق والأوامر والمؤشرات", children: [
+      { label: "الوساطة", detail: "وكالة بأجر جائزة. نوعان: وسيط وكيل (عمولة) ومتعامل لحسابه (فرق السعر). ضوابطها: عمولة معلومة، لا يتوسط في محرم، لا يجمع قرضًا جر نفعًا، الأمانة." },
+      { label: "صانع السوق", detail: "يلتزم بأسعار شراء وبيع مستمرة لتوفير السيولة، وربحه الهامش السعري. جائز إن باع ما يملك بلا مكشوف ولا تلاعب." },
+      { label: "الأوامر والخطوات", detail: "حساب ← أمر ← مطابقة (السعر ثم الوقت) ← مقاصة ← تسوية T+2. الأوامر: سوق، محدد، إيقاف، إيقاف محدد؛ وبالمدة: يومي، لتاريخ، مفتوح. الأمر إيجاب والمطابقة قبول." },
+      { label: "المؤشرات", detail: "رقم قياسي. تكوينه: العينة، الترجيح (سعر/قيمة سوقية/متساوية)، فترة الأساس، المعادلة. تاسي أساسه ١٠٠٠ بالأسهم الحرة. إنشاؤه جائز، وبيعه محرم (مقامرة)." }
+    ]},
+    { label: "🇸🇦 ف٦ السوق السعودية", group: 3, detail: "المؤسسات والخدمات", children: [
+      { label: "هيئة السوق المالية", detail: "تنظيم وإشراف (م/٣٠، ١٤٢٤هـ)، مجلس من خمسة متفرغين، ترتبط برئيس مجلس الوزراء. مهامها: التنظيم، حماية المستثمرين، العدالة والشفافية، الإصدار والإفصاح، الترخيص." },
+      { label: "مجموعة تداول", detail: "تداول (الرئيسية، نمو، الصكوك، المشتقات) · إيداع (الملكية والتسوية) · مقاصة (الطرف المقابل المركزي) · وامض (التقنية والبيانات)." },
+      { label: "لجان المنازعات", detail: "درجتان: لجنة الفصل (بقرار مجلس الهيئة) ← لجنة الاستئناف (بقرار مجلس الوزراء وقراراتها نهائية)." },
+      { label: "الأعمال الخمسة", detail: "التعامل، الإدارة، الترتيب، المشورة، الحفظ: وكالة بأجر أو إجارة على عمل، جائزة في المباح." },
+      { label: "التعهد بالتغطية", detail: "شراء ما لم يكتتب فيه في السوق الأولية مرة واحدة. بلا مقابل جائز، وبمقابل خلاف والراجح الجواز. ويخالف صانع السوق في السوق والالتزام والهدف والربح." }
+    ]}
+  ]
+};
+
+var PALETTES = {
+  Bauhaus: ["#D64045","#1D3557","#E9B44C","#2D6A4F","#7B2D8E","#E07A5F","#457B9D"],
+  "Ocean Sunset": ["#E76F51","#2A9D8F","#E9C46A","#264653","#F4A261","#287271","#BC4749"],
+  "Nordic Forest": ["#5B8C5A","#4A6FA5","#C17C74","#7B6D8D","#D4A574","#4D8B8B","#8B6F47"],
+  "Pastel Garden": ["#7EB8DA","#B5C99A","#E8A87C","#9B8EC1","#F2CC8F","#81B29A","#E07A5F"],
+};
+
+function getPill(label, depth) {
+  var fs = depth === 0 ? 17 : depth === 1 ? 14 : 12;
+  var pad = depth === 0 ? 34 : depth === 1 ? 22 : 18;
+  return {
+    w: Math.max(label.length * fs * 0.62 + pad * 2, 90),
+    h: depth === 0 ? 50 : depth === 1 ? 38 : 32,
+  };
+}
+function edgePoint(cx, cy, hw, hh, tx, ty) {
+  var dx = tx - cx, dy = ty - cy;
+  var dist = Math.sqrt(dx * dx + dy * dy);
+  if (dist < 0.01) return { x: cx + hw, y: cy };
+  var nx = dx / dist, ny = dy / dist;
+  var t = 1.0 / Math.sqrt((nx * nx) / (hw * hw) + (ny * ny) / (hh * hh));
+  return { x: cx + nx * t, y: cy + ny * t };
+}
+function buildCurve(ax, ay, aLabel, aDepth, bx, by, bLabel, bDepth) {
+  var pa = getPill(aLabel, aDepth), pb = getPill(bLabel, bDepth);
+  var s = edgePoint(ax, ay, pa.w / 2, pa.h / 2, bx, by);
+  var e = edgePoint(bx, by, pb.w / 2, pb.h / 2, ax, ay);
+  var qx = (s.x + e.x) / 2 + (s.y - e.y) * 0.18;
+  var qy = (s.y + e.y) / 2 + (e.x - s.x) * 0.18;
+  return "M " + s.x + " " + s.y + " Q " + qx + " " + qy + " " + e.x + " " + e.y;
+}
+function buildLayout(data) {
+  var nodes = [], edges = [], cx = 600, cy = 450;
+  nodes.push({ id: "root", label: data.central, x: cx, y: cy, depth: 0, childIds: [], collapsed: false, bi: -1, detail: null });
+  var branches = data.branches || [];
+  var sorted = branches.map(function(b, i) { return Object.assign({}, b, { oi: i }); });
+  sorted.sort(function(a, b) { return (a.group || 0) - (b.group || 0); });
+  var groups = [], lastG = null;
+  sorted.forEach(function(b, i) { if (b.group !== lastG) { groups.push(i); lastG = b.group; } });
+  var gapExtra = 0.14, totalGap = Math.max(0, groups.length - 1) * gapExtra;
+  var baseStep = (2 * Math.PI - totalGap) / sorted.length;
+  var angle = -Math.PI / 2;
+  sorted.forEach(function(branch, i) {
+    if (i > 0 && groups.indexOf(i) !== -1) angle += gapExtra;
+    var bAngle = angle;
+    var bx = cx + Math.cos(bAngle) * 330, by = cy + Math.sin(bAngle) * 330;
+    var bId = "b-" + branch.oi;
+    nodes.push({ id: bId, label: branch.label, x: bx, y: by, depth: 1, childIds: [], collapsed: false, bi: branch.oi, detail: branch.detail || null });
+    nodes[0].childIds.push(bId);
+    edges.push({ from: "root", to: bId, bi: branch.oi, depth: 1 });
+    var kids = branch.children || [];
+    kids.forEach(function(child, j) {
+      var cc = kids.length, spread = Math.PI * (cc > 4 ? 0.65 : 0.5);
+      var sa = bAngle - spread / 2;
+      var ca = cc === 1 ? bAngle : sa + (j / (cc - 1)) * spread;
+      var cr = 165 + (j % 2) * 70;
+      var sx = bx + Math.cos(ca) * cr, sy = by + Math.sin(ca) * cr;
+      var cId = "s-" + branch.oi + "-" + j;
+      nodes.push({ id: cId, label: child.label, x: sx, y: sy, depth: 2, childIds: [], collapsed: false, bi: branch.oi, detail: child.detail || null });
+      nodes.find(function(n) { return n.id === bId; }).childIds.push(cId);
+      edges.push({ from: bId, to: cId, bi: branch.oi, depth: 2 });
+    });
+    angle += baseStep;
+  });
+  return { nodes: nodes, edges: edges };
+}
+function mix(hex, p) { // solid hex mixed with white, no alpha
+  var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  var f = function(c) { return Math.round(c + (255 - c) * p).toString(16).padStart(2, "0"); };
+  return "#" + f(r) + f(g) + f(b);
+}
+
+var NS = "http://www.w3.org/2000/svg";
+var L = buildLayout(mindmapData), nodesMap = new Map();
+L.nodes.forEach(function(n) { nodesMap.set(n.id, n); });
+var palName = localStorage.getItem("mm-pal") || "Bauhaus";
+var view = { x: 0, y: 0, k: 1 };
+var svg = document.getElementById("cv"), world = document.getElementById("world");
+var tip = document.getElementById("tip");
+
+function el(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+function hidden(n) { return n.depth === 2 && nodesMap.get("b-" + n.bi).collapsed; }
+
+function render() {
+  var pal = PALETTES[palName];
+  var eg = document.getElementById("edges"), ng = document.getElementById("nodes");
+  eg.innerHTML = ""; ng.innerHTML = "";
+  L.edges.forEach(function(edge) {
+    var fromN = nodesMap.get(edge.from), toN = nodesMap.get(edge.to);
+    if (!fromN || !toN || hidden(toN)) return;
+    var d = buildCurve(fromN.x, fromN.y, fromN.label, fromN.depth, toN.x, toN.y, toN.label, toN.depth);
+    eg.appendChild(el("path", { d: d, fill: "none", stroke: pal[edge.bi % pal.length],
+      "stroke-width": edge.depth === 1 ? 2.5 : 1.6, "stroke-opacity": edge.depth === 1 ? 0.45 : 0.25, "stroke-linecap": "round" }));
+  });
+  L.nodes.forEach(function(node) {
+    if (hidden(node)) return;
+    var pill = getPill(node.label, node.depth), w = pill.w, h = pill.h;
+    var c = node.depth === 0 ? "#1D3557" : pal[node.bi % pal.length];
+    var bg = node.depth === 0 ? c : node.depth === 1 ? c : mix(c, 0.85);
+    var tc = node.depth === 2 ? "#222" : "#fff";
+    var g = el("g", { transform: "translate(" + node.x + "," + node.y + ")", "class": "nd" });
+    g.appendChild(el("rect", { x: -w / 2, y: -h / 2, width: w, height: h, rx: node.depth === 0 ? 13 : 19,
+      fill: bg, "fill-opacity": 1, stroke: node.depth === 2 ? c : "none", "stroke-width": 1.2 }));
+    var t = el("text", { "text-anchor": "middle", dy: "0.35em", "font-size": node.depth === 0 ? 17 : node.depth === 1 ? 14 : 12,
+      "font-weight": node.depth === 2 ? 500 : 700, fill: tc, style: "font-family:Tajawal,system-ui,sans-serif;pointer-events:none" });
+    t.textContent = node.label + (node.depth === 1 && node.collapsed ? " ＋" : "");
+    g.appendChild(t);
+    g.addEventListener("mouseenter", function() { if (node.detail) { tip.innerHTML = "<b></b>"; tip.firstChild.textContent = node.label; tip.appendChild(document.createTextNode(node.detail)); tip.style.display = "block"; } });
+    g.addEventListener("mouseleave", function() { tip.style.display = "none"; });
+    g.addEventListener("click", function(ev) {
+      ev.stopPropagation();
+      if (node.depth === 1) { node.collapsed = !node.collapsed; render(); }
+      else if (node.depth === 2 && node.detail) { tip.innerHTML = "<b></b>"; tip.firstChild.textContent = node.label; tip.appendChild(document.createTextNode(node.detail)); tip.style.display = "block"; }
+      else if (node.depth === 0) { var any = L.nodes.some(function(n) { return n.depth === 1 && !n.collapsed; }); L.nodes.forEach(function(n) { if (n.depth === 1) n.collapsed = any; }); render(); }
+    });
+    ng.appendChild(g);
+  });
+  apply();
+}
+function apply() { world.setAttribute("transform", "translate(" + view.x + "," + view.y + ") scale(" + view.k + ")"); }
+function fit() {
+  var r = svg.getBoundingClientRect(), k = Math.min(r.width / 1600, r.height / 1300);
+  view.k = k; view.x = r.width / 2 - 600 * k; view.y = r.height / 2 - 450 * k + 20; apply();
+}
+function zoomAt(f, px, py) {
+  var k2 = Math.min(4, Math.max(0.2, view.k * f)); f = k2 / view.k;
+  view.x = px - (px - view.x) * f; view.y = py - (py - view.y) * f; view.k = k2; apply();
+}
+svg.addEventListener("wheel", function(e) { e.preventDefault(); var r = svg.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+var drag = null, pts = new Map(), pinch = null;
+svg.addEventListener("pointerdown", function(e) {
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pts.size === 2) { var a = Array.from(pts.values()); pinch = { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) }; drag = null; return; }
+  if (e.target.closest("g.nd")) return;
+  drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }; svg.classList.add("drag"); tip.style.display = "none";
+});
+window.addEventListener("pointermove", function(e) {
+  if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && pts.size === 2) { var a = Array.from(pts.values()), d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), r = svg.getBoundingClientRect();
+    zoomAt(d / pinch.d, (a[0].x + a[1].x) / 2 - r.left, (a[0].y + a[1].y) / 2 - r.top); pinch.d = d; return; }
+  if (!drag) return; view.x = drag.vx + e.clientX - drag.x; view.y = drag.vy + e.clientY - drag.y; apply();
+});
+window.addEventListener("pointerup", function(e) { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; drag = null; svg.classList.remove("drag"); });
+svg.addEventListener("click", function() { tip.style.display = "none"; });
+
+document.getElementById("zi").onclick = function() { var r = svg.getBoundingClientRect(); zoomAt(1.2, r.width / 2, r.height / 2); };
+document.getElementById("zo").onclick = function() { var r = svg.getBoundingClientRect(); zoomAt(1 / 1.2, r.width / 2, r.height / 2); };
+document.getElementById("fit").onclick = fit;
+document.getElementById("fs").onclick = function() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
+document.addEventListener("keydown", function(e) { if (e.key === "Escape" && document.fullscreenElement) document.exitFullscreen(); });
+document.addEventListener("fullscreenchange", function() { setTimeout(fit, 60); });
+window.addEventListener("resize", fit);
+
+var palBox = document.getElementById("pal");
+Object.keys(PALETTES).forEach(function(p) { var d = document.createElement("div"); d.textContent = p; d.onclick = function() { palName = p; localStorage.setItem("mm-pal", p); palBox.style.display = "none"; render(); }; palBox.appendChild(d); });
+document.getElementById("pb").onclick = function() { palBox.style.display = palBox.style.display === "block" ? "none" : "block"; };
+
+var saveBtn = document.getElementById("save");
+async function handleSave() {
+  var key = "maps:aswaq-maliyaah", existing = null, now = new Date().toISOString();
+  try { existing = window.storage ? await window.storage.get(key) : (localStorage.getItem(key) ? { value: localStorage.getItem(key) } : null); } catch (e) {}
+  var record = { data: mindmapData, palette: palName, layout: "radial",
+    createdAt: existing ? JSON.parse(existing.value).createdAt : now, updatedAt: now, tags: [] };
+  try {
+    if (window.storage) await window.storage.set(key, JSON.stringify(record)); else localStorage.setItem(key, JSON.stringify(record));
+    saveBtn.textContent = existing ? "Updated ✓" : "Saved ✓"; saveBtn.style.background = "#e8f5ee"; saveBtn.style.color = "#2D6A4F";
+  } catch (e) { saveBtn.textContent = "Error"; }
+  setTimeout(function() { saveBtn.textContent = "💾 Save"; saveBtn.style.background = "#fff"; saveBtn.style.color = "#555"; }, 2000);
+}
+saveBtn.onclick = handleSave;
+function toMarkmap(d) {
+  var esc = function(t) { return String(t).replace(/([\\`*_\[\]])/g, "\\$1"); };
+  var out = ["---", "title: " + JSON.stringify(d.central), "markmap:", "  colorFreezeLevel: 2", "  maxWidth: 300", "---", "", "# " + esc(d.central), ""];
+  (d.branches || []).forEach(function(b) {
+    out.push("## " + esc(b.label));
+    (b.children || []).forEach(function(c) {
+      var lab = esc(c.label);
+      if (c.type === "inquiry") lab = "*" + (/^❓/.test(c.label) ? "" : "❓ ") + lab + "*";
+      out.push("- " + lab);
+      if (c.detail) out.push("  - " + esc(c.detail));
+    });
+    out.push("");
+  });
+  return out.join("\n");
+}
+document.getElementById("md").onclick = function() {
+  var url = URL.createObjectURL(new Blob([toMarkmap(mindmapData)], { type: "text/markdown" }));
+  var a = document.createElement("a"); a.href = url; a.download = "aswaq-maliyaah.mindmap.md";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function() { URL.revokeObjectURL(url); }, 500);
+};
+render(); fit();
+</script>
+</body>
+</html>
